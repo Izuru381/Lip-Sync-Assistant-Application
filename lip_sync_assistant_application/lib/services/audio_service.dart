@@ -84,12 +84,17 @@ class AudioService {
     if (path.isEmpty) {
       throw Exception('No recorded audio is available to load.');
     }
-
+  
     if (_loadedPath != path) {
-      await _player.setUrl(path);
+      if (kIsWeb) {
+        await _player.setUrl(path);
+      } else {
+        await _player.setFilePath(path);
+      }
+    
       _loadedPath = path;
     }
-
+  
     return _player.duration;
   }
 

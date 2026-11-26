@@ -6,6 +6,8 @@ import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
 
 import '../services/audio_service.dart';
+import '../models/session.dart';
+import '../services/session_storage_service.dart';
 
 class _AmplitudeSample {
   final double timeSeconds;
@@ -96,7 +98,12 @@ class _RecordScreenState extends State<RecordScreen> {
 
 
   String get _formattedDuration {
-    final duration = _stopwatch.elapsed;
+    final duration = Duration(
+      milliseconds: _isRecording
+          ? _stopwatch.elapsedMilliseconds
+          : (_recordingDurationSeconds * 1000).round(),
+    );
+
     final minutes = duration.inMinutes.toString().padLeft(2, '0');
     final seconds = (duration.inSeconds % 60).toString().padLeft(2, '0');
 
@@ -234,6 +241,101 @@ class _RecordScreenState extends State<RecordScreen> {
           _errorMessage = 'Could not stop recording: $error';
         });
       }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isProcessing = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _saveSession() async {
+    final path = _recordedPath;
+
+    if (path == null || path.isEmpty || _isProcessing) return;
+
+    final nameController = TextEditingController();
+
+    final sessionName = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Save Session'),
+          content: TextField(
+            controller: nameController,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              labelText: 'Session Name',
+              hintText: 'e.g. Character Dialogue',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final name = nameController.text.trim();
+
+                if (name.isNotEmpty) {
+                  Navigator.pop(context, name);
+                }
+              },
+              child: const Text('Save'),
+            ),
+          ],
+        );
+      },
+    );
+
+    nameController.dispose();
+
+    if (sessionName == null || sessionName.trim().isEmpty) return;
+
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final session = Session(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        name: sessionName.trim(),
+        audioPath: path,
+        duration: _formattedDuration,
+        durationSeconds: _recordingDurationSeconds,
+        fps: _fps,
+        analysisMethod: 'Amplitude-based',
+        mouthTrack: List<Map<String, dynamic>>.from(
+          _lipSyncSegments,
+        ),
+        date: DateTime.now().toString(),
+      );
+
+      final storageService = SessionStorageService();
+
+      await storageService.saveSession(session);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Session saved successfully!'),
+        ),
+      );
+
+      Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _errorMessage = 'Failed to save session: $error';
+      });
     } finally {
       if (mounted) {
         setState(() {
@@ -665,6 +767,16 @@ class _RecordScreenState extends State<RecordScreen> {
                       onPressed: _isProcessing ? null : _recordAgain,
                       icon: const Icon(Icons.refresh),
                       label: const Text('Discard and Record Again'),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton.icon(
+                      onPressed: _isProcessing ? null : _saveSession,
+                      icon: const Icon(Icons.save),
+                      label: const Text('Save Session'),
                     ),
                   ),
                 ],

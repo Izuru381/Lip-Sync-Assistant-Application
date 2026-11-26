@@ -6,6 +6,8 @@ import '../widgets/session_card.dart';
 import 'learn_screen.dart';
 import 'record_screen.dart';
 import 'settings_screen.dart';
+import 'session_view_screen.dart';
+import '../services/session_storage_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,61 +19,174 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  final List<Session> _sessions = const [
-    Session(
-      name: 'Sample Dialogue',
-      duration: '00:12',
-      fps: 24,
-      date: 'Sample project',
-    ),
-    Session(
-      name: 'Character Introduction',
-      duration: '00:08',
-      fps: 30,
-      date: 'Sample project',
-    ),
-  ];
+  List<Session> _sessions = [];
 
-  void _openNewSession() {
-    Navigator.push(
+  bool _isLoadingSessions = true;
+  String? _loadError;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSessions();
+  }
+
+  Future<void> _loadSessions() async {
+    try {
+      final storageService = SessionStorageService();
+      final loadedSessions = await storageService.loadSessions();
+
+      if (!mounted) return;
+
+      setState(() {
+        _sessions = loadedSessions;
+        _isLoadingSessions = false;
+        _loadError = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoadingSessions = false;
+        _loadError = 'Failed to load sessions: $error';
+      });
+    }
+  }
+
+  Future<void> _openNewSession() async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => const RecordScreen(),
       ),
     );
+
+    if (!mounted) return;
+
+    await _loadSessions();
   }
 
-  void _onNavigationTapped(int index) {
+  Future<void> _onNavigationTapped(int index) async {
+    if (index == 0) {
+      setState(() {
+        _selectedIndex = 0;
+      });
+      return;
+    }
+  
     setState(() {
       _selectedIndex = index;
     });
-
+  
     if (index == 1) {
-      Navigator.push(
+      await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => const LearnScreen(),
         ),
       );
     } else if (index == 2) {
-      Navigator.push(
+      await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => const SettingsScreen(),
         ),
       );
     }
+  
+    if (!mounted) return;
+  
+    setState(() {
+      _selectedIndex = 0;
+    });
   }
 
-  void _showSessionMessage() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Opening saved sessions will be implemented later.',
+  void _openSession(Session session) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SessionViewScreen(
+          session: session,
         ),
       ),
     );
   }
+
+
+  
+  Future<void> _deleteSession(Session session) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Session?'),
+          content: Text(
+            'Are you sure you want to delete '
+            '"${session.name}"? This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    // Stop if the page was closed or the user cancelled.
+    if (!mounted || shouldDelete != true) return;
+
+    // Get the messenger before performing more async operations.
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (session.id.isEmpty) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Cannot delete a session without an ID.'),
+        ),
+      );
+      return;
+    }
+
+    try {
+      final storageService = SessionStorageService();
+
+      await storageService.deleteSession(session.id);
+
+      if (!mounted) return;
+
+      await _loadSessions();
+
+      if (!mounted) return;
+
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Session deleted successfully.'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('Failed to delete session: $error'),
+        ),
+      );
+    }
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -147,13 +262,38 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
             const SizedBox(height: 14),
-            if (_sessions.isEmpty)
+            if (_isLoadingSessions)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            else if (_loadError != null)
+              Column(
+                children: [
+                  Text(
+                    _loadError!,
+                    style: const TextStyle(
+                      color: Colors.red,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _loadSessions,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Retry'),
+                  ),
+                ],
+              )
+            else if (_sessions.isEmpty)
               _buildEmptyState()
             else
               ..._sessions.map(
                 (session) => SessionCard(
                   session: session,
-                  onTap: _showSessionMessage,
+                  onTap: () => _openSession(session),
+                  onDelete: () => _deleteSession(session),
                 ),
               ),
             const SizedBox(height: 24),

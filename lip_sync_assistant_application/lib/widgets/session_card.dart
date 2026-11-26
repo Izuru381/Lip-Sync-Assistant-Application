@@ -6,11 +6,13 @@ import '../models/session.dart';
 class SessionCard extends StatelessWidget {
   final Session session;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
 
   const SessionCard({
     super.key,
     required this.session,
     required this.onTap,
+    required this.onDelete,
   });
 
   @override
@@ -52,7 +54,18 @@ class SessionCard extends StatelessWidget {
           ),
         ),
         isThreeLine: true,
-        trailing: const Icon(Icons.chevron_right),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline),
+              tooltip: 'Delete session',
+              color: Colors.red.shade400,
+            ),
+            const Icon(Icons.chevron_right),
+          ],
+        ),
         onTap: onTap,
       ),
     );
