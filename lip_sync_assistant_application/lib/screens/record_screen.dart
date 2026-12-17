@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:record/record.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/audio_service.dart';
 import '../models/session.dart';
@@ -58,6 +59,7 @@ class _RecordScreenState extends State<RecordScreen> {
   bool _isPlaying = false;
 
   int _fps = 24;
+  bool _isLoadingDefaultFps = true;
 
   double _playbackPositionSeconds = 0;
   double _recordingDurationSeconds = 0;
@@ -69,6 +71,7 @@ class _RecordScreenState extends State<RecordScreen> {
   @override
   void initState() {
     super.initState();
+    _loadDefaultFps();
 
     _playerStateSubscription =
         _audioService.playerStateStream.listen((state) {
@@ -96,6 +99,28 @@ class _RecordScreenState extends State<RecordScreen> {
     });
   }
 
+  Future<void> _loadDefaultFps() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final savedFps = preferences.getInt('default_fps') ?? 24;
+
+      if (!mounted) return;
+
+      setState(() {
+        _fps = savedFps == 30 ? 30 : 24;
+        _isLoadingDefaultFps = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _fps = 24;
+        _isLoadingDefaultFps = false;
+      });
+
+      debugPrint('Could not load default FPS: $error');
+    }
+  }
 
   String get _formattedDuration {
     final duration = Duration(
@@ -663,7 +688,7 @@ class _RecordScreenState extends State<RecordScreen> {
                               child: Text('30 FPS'),
                             ),
                           ],
-                          onChanged: _isRecording || _isProcessing
+                          onChanged:_isLoadingDefaultFps || _isRecording || _isProcessing
                               ? null
                               : (value) {
                                   if (value == null) return;
@@ -690,7 +715,7 @@ class _RecordScreenState extends State<RecordScreen> {
                   width: double.infinity,
                   height: 54,
                   child: FilledButton.icon(
-                    onPressed: _isProcessing
+                    onPressed: _isLoadingDefaultFps || _isProcessing
                         ? null
                         : _isRecording
                             ? _stopRecording
@@ -703,13 +728,15 @@ class _RecordScreenState extends State<RecordScreen> {
                           : Icons.fiber_manual_record,
                     ),
                     label: Text(
-                      _isProcessing
-                          ? 'Please wait...'
-                          : _isRecording
-                              ? 'Stop Recording'
-                              : _recordedPath != null
-                                  ? 'Recording Complete'
-                                  : 'Start Recording',
+                      _isLoadingDefaultFps
+                          ? 'Loading Settings...'
+                          : _isProcessing
+                              ? 'Please wait...'
+                              : _isRecording
+                                  ? 'Stop Recording'
+                                  : _recordedPath != null
+                                      ? 'Recording Complete'
+                                      : 'Start Recording',
                     ),
                   ),
                 ),
