@@ -227,7 +227,7 @@ class _SessionViewScreenState extends State<SessionViewScreen> {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF6750A4),
+                color: Color(0xFFE65345),
               ),
             ),
             const SizedBox(height: 4),
@@ -311,9 +311,9 @@ class _SessionViewScreenState extends State<SessionViewScreen> {
                             decoration: BoxDecoration(
                               color: switch (segment['shape']) {
                                 'Rest' => Colors.grey.shade400,
-                                'U' => Colors.blue.shade300,
-                                'O' => Colors.orange.shade300,
-                                'A/I' => Colors.purple.shade300,
+                                'U' => const Color(0xFFF2A69B),
+                                'O' => const Color(0xFFF4B183),
+                                'A/I' => const Color(0xFFE65345),
                                 _ => Colors.grey.shade400,
                               },
                               borderRadius: BorderRadius.circular(4),
@@ -329,7 +329,7 @@ class _SessionViewScreenState extends State<SessionViewScreen> {
                         bottom: 0,
                         child: Container(
                           width: 2,
-                          color: Colors.red,
+                          color: const Color(0xFFE65345),
                         ),
                       ),
                     ],

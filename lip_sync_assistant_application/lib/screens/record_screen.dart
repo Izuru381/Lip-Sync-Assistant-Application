@@ -573,7 +573,7 @@ class _RecordScreenState extends State<RecordScreen> {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF6750A4),
+                color: Color(0xFFE65345),
               ),
             ),
 
@@ -636,9 +636,7 @@ class _RecordScreenState extends State<RecordScreen> {
                 Icon(
                   _isRecording ? Icons.mic : Icons.mic_none,
                   size: 72,
-                  color: _isRecording
-                      ? Colors.red
-                      : const Color(0xFF6750A4),
+                  color: const Color(0xFFE65345),
                 ),
                 const SizedBox(height: 20),
                 const Text(
@@ -807,66 +805,6 @@ class _RecordScreenState extends State<RecordScreen> {
                     ),
                   ),
                 ],
-                if (_recordedPath != null) ...[
-                const SizedBox(height: 24),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Audio Analysis',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Samples collected: ${_amplitudeSamples.length}',
-                        ),
-                        Text(
-                          'Timed segments: ${_lipSyncSegments.length}',
-                        ),
-                        const SizedBox(height: 12),
-                        if (_lipSyncSegments.isEmpty)
-                          const Text(
-                            'No usable amplitude samples were collected. '
-                            'Try recording again.',
-                          )
-                        else
-                          ..._lipSyncSegments.take(12).map((segment) {
-                            final startSeconds = segment['start'] as double;
-                            final endSeconds = segment['end'] as double;
-                            
-                            final start = startSeconds.toStringAsFixed(2);
-                            final end = endSeconds.toStringAsFixed(2);
-                            
-                            final startFrame = (startSeconds * _fps).floor();
-                            final endFrame = (endSeconds * _fps).floor();
-              
-                            return ListTile(
-                              dense: true,
-                              contentPadding: EdgeInsets.zero,
-                              leading: const Icon(Icons.graphic_eq),
-                              title: Text(segment['shape'] as String),
-                              subtitle: Text(
-                              '$start s – $end s\n'
-                              'Frames $startFrame – $endFrame ($_fps FPS)',
-                            ),
-                            );
-                          }),
-                        if (_lipSyncSegments.length > 12)
-                          Text(
-                            'Showing 12 of ${_lipSyncSegments.length} segments.',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
               
               if (_recordedPath != null) ...[
                 const SizedBox(height: 20),
@@ -942,9 +880,9 @@ class _RecordScreenState extends State<RecordScreen> {
                                           decoration: BoxDecoration(
                                             color: switch (segment['shape']) {
                                               'Rest' => Colors.grey.shade400,
-                                              'U' => Colors.blue.shade300,
-                                              'O' => Colors.orange.shade300,
-                                              'A/I' => Colors.purple.shade300,
+                                              'U' => const Color(0xFFF2A69B),
+                                              'O' => const Color(0xFFF4B183),
+                                              'A/I' => const Color(0xFFE65345),
                                               _ => Colors.grey.shade400,
                                             },
                                             borderRadius: BorderRadius.circular(4),
@@ -960,7 +898,7 @@ class _RecordScreenState extends State<RecordScreen> {
                                       bottom: 0,
                                       child: Container(
                                         width: 2,
-                                        color: Colors.red,
+                                        color: const Color(0xFFE65345),
                                       ),
                                     ),
                                   ],
@@ -974,9 +912,9 @@ class _RecordScreenState extends State<RecordScreen> {
                             runSpacing: 8,
                             children: [
                               _timelineLegend(Colors.grey.shade400, 'Rest'),
-                              _timelineLegend(Colors.blue.shade300, 'U'),
-                              _timelineLegend(Colors.orange.shade300, 'O'),
-                              _timelineLegend(Colors.purple.shade300, 'A/I'),
+                              _timelineLegend(const Color(0xFFF2A69B), 'U'),
+                              _timelineLegend(const Color(0xFFF4B183), 'O'),
+                              _timelineLegend(const Color(0xFFE65345), 'A/I'),
                             ],
                           ),
                           const SizedBox(height: 12),

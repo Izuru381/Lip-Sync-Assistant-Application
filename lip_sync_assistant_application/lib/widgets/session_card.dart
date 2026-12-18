@@ -23,7 +23,7 @@ class SessionCard extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFEAE7F0)),
+        side: const BorderSide(color: Color(0xFFF0E8E7)),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
@@ -34,23 +34,29 @@ class SessionCard extends StatelessWidget {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: const Color(0xFFECE6FA),
+            color: const Color(0xFFFCE9E6),
             borderRadius: BorderRadius.circular(12),
           ),
           child: const Icon(
             Icons.movie_outlined,
-            color: Color(0xFF6750A4),
+            color: Color(0xFFE65345),
           ),
         ),
         title: Text(
           session.name,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF242326),
+          ),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(
             '${session.duration}  •  ${session.fps} FPS\n'
             '${session.date}',
+            style: const TextStyle(
+              color: Color(0xFF8A8585),
+            ),
           ),
         ),
         isThreeLine: true,
@@ -61,9 +67,12 @@ class SessionCard extends StatelessWidget {
               onPressed: onDelete,
               icon: const Icon(Icons.delete_outline),
               tooltip: 'Delete session',
-              color: Colors.red.shade400,
+              color: const Color(0xFFE65345),
             ),
-            const Icon(Icons.chevron_right),
+            const Icon(
+              Icons.chevron_right,
+              color: Color(0xFF8A8585),
+            ),
           ],
         ),
         onTap: onTap,

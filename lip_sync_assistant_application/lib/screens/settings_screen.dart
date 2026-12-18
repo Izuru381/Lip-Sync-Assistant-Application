@@ -110,6 +110,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(
+                color: Color(0xFFF0E8E7),
+              ),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -119,7 +125,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       Icon(
                         Icons.video_settings_outlined,
-                        color: Color(0xFF6750A4),
+                        color: Color(0xFFE65345),
                       ),
                       SizedBox(width: 10),
                       Text(
@@ -192,12 +198,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 12),
           Card(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(
+                color: Color(0xFFF0E8E7),
+              ),
+            ),
             child: Column(
               children: [
                 const ListTile(
                   leading: Icon(
                     Icons.graphic_eq,
-                    color: Color(0xFF6750A4),
+                    color: Color(0xFFE65345),
                   ),
                   title: Text('Lip Sync Assistant'),
                   subtitle: Text('Create and preview lip-sync animations.'),

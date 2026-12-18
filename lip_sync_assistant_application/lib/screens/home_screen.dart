@@ -65,38 +65,9 @@ class _HomeScreenState extends State<HomeScreen> {
     await _loadSessions();
   }
 
-  Future<void> _onNavigationTapped(int index) async {
-    if (index == 0) {
-      setState(() {
-        _selectedIndex = 0;
-      });
-      return;
-    }
-  
+  void _onNavigationTapped(int index) {
     setState(() {
       _selectedIndex = index;
-    });
-  
-    if (index == 1) {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const LearnScreen(),
-        ),
-      );
-    } else if (index == 2) {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const SettingsScreen(),
-        ),
-      );
-    }
-  
-    if (!mounted) return;
-  
-    setState(() {
-      _selectedIndex = 0;
     });
   }
 
@@ -191,172 +162,33 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Row(
-          children: [
-            Icon(Icons.graphic_eq, size: 28),
-            SizedBox(width: 10),
-            Text(
-              'Lip Sync Assistant',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 19,
-              ),
-            ),
-          ],
-        ),
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            const Text(
-              'Bring your dialogue to life.',
-              style: TextStyle(
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Create, preview, and organize your lip-sync animations.',
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.grey.shade700,
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: _openNewSession,
-              icon: const Icon(Icons.add),
-              label: const Text('New Session'),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(double.infinity, 56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                textStyle: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            const SizedBox(height: 32),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'My Projects',
-                  style: TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  '${_sessions.length} projects',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            if (_isLoadingSessions)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: CircularProgressIndicator(),
-                ),
-              )
-            else if (_loadError != null)
-              Column(
+      appBar: _selectedIndex == 0
+          ? AppBar(
+              title: const Row(
                 children: [
+                  Icon(Icons.graphic_eq, size: 28),
+                  SizedBox(width: 10),
                   Text(
-                    _loadError!,
-                    style: const TextStyle(
-                      color: Colors.red,
+                    'Lip Sync Assistant',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 19,
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: _loadSessions,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
                   ),
                 ],
-              )
-            else if (_sessions.isEmpty)
-              _buildEmptyState()
-            else
-              ..._sessions.map(
-                (session) => SessionCard(
-                  session: session,
-                  onTap: () => _openSession(session),
-                  onDelete: () => _deleteSession(session),
-                ),
               ),
-            const SizedBox(height: 24),
-            Card(
-              elevation: 0,
-              color: const Color(0xFFECE6FA),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.school_outlined,
-                      size: 36,
-                      color: Color(0xFF6750A4),
-                    ),
-                    const SizedBox(width: 14),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'New to lip sync?',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: Color(0xFF34245F),
-                            ),
-                          ),
-                          SizedBox(height: 5),
-                          Text(
-                            'Learn mouth shapes and animation timing.',
-                            style: TextStyle(
-                              color: Color(0xFF51466D),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const LearnScreen(),
-                          ),
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.arrow_forward,
-                        color: Color(0xFF6750A4),
-                      ),
-                      tooltip: 'Open Learn',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+            )
+          : null,
+
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          _buildHomeContent(),
+          LearnScreen(isActive: _selectedIndex == 1),
+          const SettingsScreen(),
+        ],
       ),
+
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onNavigationTapped,
@@ -375,6 +207,157 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.settings_outlined),
             selectedIcon: Icon(Icons.settings),
             label: 'Settings',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHomeContent() {
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text(
+            'Animate.\nSync. Create.',
+            style: TextStyle(
+              fontSize: 27,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Create, preview, and organize your lip-sync animations.',
+            style: TextStyle(
+              fontSize: 15,
+              color: Colors.grey.shade700,
+            ),
+          ),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: _openNewSession,
+            icon: const Icon(Icons.add),
+            label: const Text('New Session'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(double.infinity, 56),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          const SizedBox(height: 32),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'My Projects',
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                '${_sessions.length} projects',
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (_isLoadingSessions)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (_loadError != null)
+            Column(
+              children: [
+                Text(
+                  _loadError!,
+                  style: const TextStyle(
+                    color: Colors.red,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: _loadSessions,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Retry'),
+                ),
+              ],
+            )
+          else if (_sessions.isEmpty)
+            _buildEmptyState()
+          else
+            ..._sessions.map(
+              (session) => SessionCard(
+                session: session,
+                onTap: () => _openSession(session),
+                onDelete: () => _deleteSession(session),
+              ),
+            ),
+          const SizedBox(height: 24),
+          Card(
+            elevation: 0,
+            color: const Color(0xFFFCE9E6),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.school_outlined,
+                    size: 36,
+                    color: Color(0xFFE65345),
+                  ),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'New to lip sync?',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            color: Color(0xFF3D2927),
+                          ),
+                        ),
+                        SizedBox(height: 5),
+                        Text(
+                          'Learn mouth shapes and animation timing.',
+                          style: TextStyle(
+                            color: Color(0xFF765A56),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () {
+                      setState(() {
+                        _selectedIndex = 1;
+                      });
+                    },
+                    icon: const Icon(
+                      Icons.arrow_forward,
+                      color: Color(0xFFE65345),
+                    ),
+                    tooltip: 'Open Learn',
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

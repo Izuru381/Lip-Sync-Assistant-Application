@@ -6,7 +6,12 @@ import 'package:just_audio/just_audio.dart';
 import '../models/viseme_data.dart';
 
 class LearnScreen extends StatefulWidget {
-  const LearnScreen({super.key});
+  final bool isActive;
+
+  const LearnScreen({
+    super.key,
+    required this.isActive,
+  });
 
   @override
   State<LearnScreen> createState() => _LearnScreenState();
@@ -35,6 +40,15 @@ class _LearnScreenState extends State<LearnScreen> {
         });
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(covariant LearnScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.isActive && !widget.isActive) {
+      unawaited(_stopAudio());
+    }
   }
 
   Future<void> _playAudio() async {
@@ -124,13 +138,13 @@ class _LearnScreenState extends State<LearnScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? colorScheme.primaryContainer
-                          : colorScheme.surface,
+                         ? const Color(0xFFFCE9E6)
+                         : colorScheme.surface,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: isSelected
-                            ? colorScheme.primary
-                            : colorScheme.outlineVariant,
+                           ? const Color(0xFFE65345)
+                           : const Color(0xFFF0E8E7),
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -158,7 +172,7 @@ class _LearnScreenState extends State<LearnScreen> {
                               ?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: isSelected
-                                    ? colorScheme.onPrimaryContainer
+                                    ? const Color(0xFF3D2927)
                                     : colorScheme.onSurface,
                               ),
                         ),
@@ -233,7 +247,7 @@ class _LearnScreenState extends State<LearnScreen> {
                                 return Chip(
                                   label: Text(word),
                                   backgroundColor:
-                                      colorScheme.secondaryContainer,
+                                      const Color(0xFFFCE9E6),
                                   side: BorderSide.none,
                                 );
                               }).toList(),
